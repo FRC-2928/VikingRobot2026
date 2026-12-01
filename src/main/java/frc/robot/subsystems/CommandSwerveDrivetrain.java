@@ -67,8 +67,9 @@ import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.RobotContainer;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
-import frc.robot.lib.BLine.FollowPath;
-import frc.robot.lib.BLine.Path;
+import bline.commands.FollowPathV2;
+import bline.following.DriveType;
+import bline.path.Path;
 import frc.robot.oi.BaseOI;
 import frc.robot.vision.Limelight;
 
@@ -231,7 +232,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization =
             new SwerveRequest.SysIdSwerveRotation();
 
-    private FollowPath.Builder pathBuilder;
+    private FollowPathV2.Builder pathBuilder;
     private AutoFactory autoFactory;
     private final PIDController xController = new PIDController(5, 0.0, 0);
     private final PIDController headingController = new PIDController(5, 0.0, 0.2);
@@ -362,7 +363,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         configureSignals();
     }
 
-    public FollowPath.Builder getPathBuilder() {
+    public FollowPathV2.Builder getPathBuilder() {
         return pathBuilder;
     }
 
@@ -493,10 +494,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
 
     // Create a reusable builder with your robot's configuration
-    private FollowPath.Builder initializeFollowPathBuilder() {
-        return new FollowPath.Builder(
+    private FollowPathV2.Builder initializeFollowPathBuilder() {
+        return new FollowPathV2.Builder(
+                        DriveType.SWERVE,
                         this, // The drive subsystem to require
                         this::getCurrentPose2D, // Supplier for current robot pose
+                        this::resetPose, // Consumer to reset robot pose
                         this::getCurrentChassisVelocities, // Supplier for current speeds
                         this::controlRobotDrivetrainAutonomus, // Consumer to drive the robot
                         xController, // Translation PID
@@ -504,8 +507,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                         // TODO: Figure this out
                         new PIDController(2.0, 0.0, 0.0) // Cross-track PID
                         )
-                .withDefaultShouldFlip() // Auto-flip for red alliance
-                .withPoseReset(this::resetPose); // Reset odometry at path start
+                .withDefaultShouldFlip(); // Auto-flip for red alliance
     }
 
     private AutoFactory initializeChoreoAutoFactory() {

@@ -59,11 +59,6 @@ wpi.java.runSimWithDebugJni = false
 def includeDesktopSupport = false
 
 repositories {
-    maven { url = uri('https://maven.ctr-electronics.com/release/') }
-    maven { url = uri('https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/') }
-    maven { url = uri('https://frcmaven.wpi.edu/artifactory/sleipnirgroup-mvn-release/') }
-    maven { url = uri('https://3015rangerrobotics.github.io/pathplannerlib/repo') }
-    maven { url = uri('https://jitpack.io') }
     mavenCentral()
 }
 
@@ -71,17 +66,10 @@ repositories {
 // Also defines JUnit 5.
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
+    annotationProcessor 'org.littletonrobotics.akit:akit-autolog:27.0.0-alpha-7'
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
 
-    // 2027 Alpha 7/8-compatible vendor releases. These are declared directly
-    // because this imported project did not include its original vendordeps.
-    implementation 'com.ctre.phoenix6:wpiapi-java:26.70.0-alpha-2'
-    implementation 'org.littletonrobotics.akit:akit-java:27.0.0-alpha-7'
-    annotationProcessor 'org.littletonrobotics.akit:akit-autolog:27.0.0-alpha-7'
-    implementation 'com.pathplanner.lib:PathplannerLib-java:2027.0.0-alpha-4.1'
-    implementation 'choreo:ChoreoLib-java:2027.0.0-alpha-3'
-    implementation 'com.github.edanliahovetsky:BLine-Lib:v0.9.1-wpilib2027.alpha06.01'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.20'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.20.0'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.20.0'

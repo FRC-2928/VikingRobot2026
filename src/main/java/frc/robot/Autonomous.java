@@ -30,7 +30,7 @@ import org.wpilib.command2.ParallelCommandGroup;
 import org.wpilib.command2.RunCommand;
 import org.wpilib.command2.SequentialCommandGroup;
 import org.wpilib.command2.WaitCommand;
-import frc.robot.lib.BLine.Path;
+import bline.path.Path;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeIOReal;
