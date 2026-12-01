@@ -12,16 +12,16 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.system.RobotController;
+import org.wpilib.simulation.DCMotorSim;
 
 import frc.robot.Constants;
 import frc.robot.Tuning;
@@ -45,7 +45,7 @@ public class HopperFloorIOReal implements HopperFloorIO {
 
     // --------------------Simulation----------------------
     private DCMotorSim floorDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, Constants.HopperFloor.indexerGearRatio),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, Constants.HopperFloor.indexerGearRatio),
             DCMotor.getKrakenX60(1));
 
     public HopperFloorIOReal() {
@@ -95,7 +95,7 @@ public class HopperFloorIOReal implements HopperFloorIO {
     @Override
     public void setSpeed(double angularVelocity) {
         // Do a feed forward later
-        //hopper.setControl(new DutyCycleOut(MathUtil.clamp(angularVelocity, -1, 1)));
+        //hopper.setControl(new DutyCycleOut(Math.clamp(angularVelocity, -1, 1)));
         // set velocity to 8 rps, add 0.5 V to overcome gravity
         hopper.setControl(this.hopperVelocityVoltage.withVelocity(angularVelocity));
         Logger.recordOutput("HopperFloorIOReal/setSpeed", angularVelocity);
@@ -103,7 +103,7 @@ public class HopperFloorIOReal implements HopperFloorIO {
 
     @Override
     public void runHopper() {
-        // hopper.setControl(new DutyCycleOut(MathUtil.clamp(Tuning.hopperVelocity.get(), -1, 1)));
+        // hopper.setControl(new DutyCycleOut(Math.clamp(Tuning.hopperVelocity.get(), -1, 1)));
         //hopper.setControl(new VoltageOut(Units.Volts.of(5)));
         // set velocity to 8 rps, add 0.5 V to overcome gravity
         hopper.setControl(hopperVelocityVoltage.withVelocity(45));
@@ -143,9 +143,9 @@ public class HopperFloorIOReal implements HopperFloorIO {
         floorDCMotorSim.update(0.02);
         // Feed DC motor sim position and velocity back to motor controller sim state
         hopperFloorSimState.setRawRotorPosition(
-                floorDCMotorSim.getAngularPosition().times(Constants.HopperFloor.indexerGearRatio));
+                floorDCMotorSim.getAngularPosition() * Constants.HopperFloor.indexerGearRatio);
         hopperFloorSimState.setRotorVelocity(
-                floorDCMotorSim.getAngularVelocity().times(Constants.HopperFloor.indexerGearRatio));
+                floorDCMotorSim.getAngularVelocity() * Constants.HopperFloor.indexerGearRatio);
         Logger.recordOutput("HopperFloorIOReal/Sim running", true);
         Logger.recordOutput("HopperFloorVoltage", hopperFloorVoltage);
     }

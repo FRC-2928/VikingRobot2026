@@ -1,8 +1,8 @@
 package frc.robot.oi;
 
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.Trigger;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.Intake;
 
@@ -10,17 +10,17 @@ public class OperatorOI extends BaseOI {
     public OperatorOI(final CommandXboxController controller) {
         super(controller);
 
-        this.nudgeShooterAngleUp = this.controller.povRight();
-        this.nudgeShooterAngleDown = this.controller.povLeft();
+        this.nudgeShooterAngleUp = this.controller.dpadRight();
+        this.nudgeShooterAngleDown = this.controller.dpadLeft();
 
-        this.nudgeShooterSpeedUp = this.controller.povUp();
-        this.nudgeShooterSpeedDown = this.controller.povDown();
+        this.nudgeShooterSpeedUp = this.controller.dpadUp();
+        this.nudgeShooterSpeedDown = this.controller.dpadDown();
 
         this.resetNudges = this.controller.leftStick().or(this.controller.rightBumper());
 
         // this.runOverrides = this.controller.rightBumper();
 
-        this.recordShot = this.controller.back().or(this.controller.leftBumper());
+        this.recordShot = this.controller.view().or(this.controller.leftBumper());
 
         this.extendIgnoreLimit = this.controller.rightTrigger();
         this.retractIgnoreLimit = this.controller.leftTrigger();
@@ -71,6 +71,6 @@ public class OperatorOI extends BaseOI {
         this.extendIgnoreLimit.onTrue(new InstantCommand(RobotContainer.getInstance().intake::extendIgnoreLimit));
         this.retractIgnoreLimit.onTrue(new InstantCommand(RobotContainer.getInstance().intake::retractIgnoreLimit));
 
-        // this.runOverrides.whileTrue(new ParallelCommandGroup(RobotContainer.getInstance().shooter.shootOverride(), new RunCommand(() -> Logger.recordOutput("Superstructure/triggerIsRunning", Timer.getFPGATimestamp()), null)));
+        // this.runOverrides.whileTrue(new ParallelCommandGroup(RobotContainer.getInstance().shooter.shootOverride(), new RunCommand(() -> Logger.recordOutput("Superstructure/triggerIsRunning", Timer.getTimestamp()), null)));
     }
 }

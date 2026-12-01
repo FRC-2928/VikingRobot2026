@@ -1,9 +1,5 @@
 package frc.robot.utils;
 
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -23,7 +19,6 @@ public class Alert {
     public Alert(final String group, final String text, final AlertType type) {
         if (!Alert.groups.containsKey(group)) {
             Alert.groups.put(group, new SendableAlerts());
-            SmartDashboard.putData(group, Alert.groups.get(group));
         }
 
         this.text = text;
@@ -31,7 +26,7 @@ public class Alert {
         Alert.groups.get(group).alerts.add(this);
     }
 
-    private static class SendableAlerts implements Sendable {
+    private static class SendableAlerts {
         public final List<Alert> alerts = new ArrayList<>();
 
         public String[] getStrings(final AlertType type) {
@@ -45,13 +40,6 @@ public class Alert {
                     .toArray(String[]::new);
         }
 
-        @Override
-        public void initSendable(final SendableBuilder builder) {
-            builder.setSmartDashboardType("Alerts");
-            builder.addStringArrayProperty("errors", () -> this.getStrings(AlertType.ERROR), null);
-            builder.addStringArrayProperty("warnings", () -> this.getStrings(AlertType.WARNING), null);
-            builder.addStringArrayProperty("infos", () -> this.getStrings(AlertType.INFO), null);
-        }
     }
 
     /** Represents an alert's level of urgency. */

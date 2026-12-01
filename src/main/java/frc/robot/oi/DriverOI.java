@@ -2,12 +2,12 @@ package frc.robot.oi;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.PrintCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.PrintCommand;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.Trigger;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Superstructure;
@@ -52,7 +52,7 @@ public class DriverOI extends BaseOI {
 
         this.mSuperstructure = superstructure;
         this.shootOverride = this.controller.rightTrigger();
-        this.shootAtPosition = this.controller.povDown();
+        this.shootAtPosition = this.controller.dpadDown();
         this.shoot = this.controller.b();
         // left bumper toggles into/out of rotation locked mode
         this.toggleRotationLockedMode = this.controller.leftBumper();
@@ -60,17 +60,17 @@ public class DriverOI extends BaseOI {
         // this.autoIntake = this.controller.leftTrigger();
         this.reverseIntakeRoller = this.controller.leftTrigger();
         this.manualIntake = this.controller.rightBumper();
-        this.retractIntake = this.controller.povRight();
+        this.retractIntake = this.controller.dpadRight();
 
         this.resetFOD = this.controller.y();
         this.reseedLimeLights = this.controller.a();
         this.lockWheels = this.controller.x();
-        this.unjam = this.controller.povLeft();
-        this.climbTrigger = this.controller.povUp();
+        this.unjam = this.controller.dpadLeft();
+        this.climbTrigger = this.controller.dpadUp();
 
         this.haptics = new BaseOI.Haptics(hid);
 
-        this.haptics.type = RumbleType.kBothRumble;
+        this.haptics.type = RumbleType.LEFT_RUMBLE;
     }
 
     public void configureControls() {

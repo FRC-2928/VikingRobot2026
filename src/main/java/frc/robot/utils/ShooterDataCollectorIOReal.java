@@ -1,11 +1,11 @@
 package frc.robot.utils;
 
-import edu.wpi.first.networktables.BooleanEntry;
-import edu.wpi.first.networktables.BooleanPublisher;
-import edu.wpi.first.networktables.DoubleEntry;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringEntry;
+import org.wpilib.networktables.BooleanEntry;
+import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringEntry;
 
 public class ShooterDataCollectorIOReal implements ShooterDataCollectorIO {
     private final NetworkTable table;

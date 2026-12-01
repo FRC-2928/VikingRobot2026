@@ -1,8 +1,8 @@
 package frc.robot.commands.drivetrain;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
@@ -19,16 +19,16 @@ public class DriveTime extends Command {
 
     @Override
     public void initialize() {
-        this.end = Timer.getFPGATimestamp() + this.time;
+        this.end = Timer.getTimestamp() + this.time;
     }
 
     @Override
     public void execute() {
-        mDrivetrain.controlRobotDrivetrainAutonomus(new ChassisSpeeds(-2, 0, 0));
+        mDrivetrain.controlRobotDrivetrainAutonomus(new ChassisVelocities(-2, 0, 0));
     }
 
     @Override
     public boolean isFinished() {
-        return Timer.getFPGATimestamp() >= this.end;
+        return Timer.getTimestamp() >= this.end;
     }
 }

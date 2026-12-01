@@ -14,18 +14,22 @@ import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.WaitCommand;
 import frc.robot.lib.BLine.Path;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
@@ -47,7 +51,7 @@ public final class Autonomous {
             var pathBuilder = cont.drivetrain.getPathBuilder();
             Path forwardBack = new Path("forwardBack");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     pathBuilder.build(forwardBack),
                     cont.drivetrain.applyRequest(() -> idle));
         });
@@ -60,7 +64,7 @@ public final class Autonomous {
             var pathBuilder = cont.drivetrain.getPathBuilder();
             Path path1_shootPickShoot = new Path("path1_shootPickShoot");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     pathBuilder.build(path1_shootPickShoot),
                     cont.mSuperstructure.shootAutomated());
         });
@@ -71,7 +75,7 @@ public final class Autonomous {
             var pathBuilder = cont.drivetrain.getPathBuilder();
             Path path2_shootPickShoot = new Path("path2_shootPickShoot");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     pathBuilder.build(path2_shootPickShoot),
                     cont.mSuperstructure.shootAutomated());
         });
@@ -82,7 +86,7 @@ public final class Autonomous {
             var pathBuilder = cont.drivetrain.getPathBuilder();
             Path path3_middlePickShoot = new Path("path3_middlePickShoot");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     pathBuilder.build(path3_middlePickShoot),
                     cont.mSuperstructure.shootAutomated());
         });
@@ -92,7 +96,7 @@ public final class Autonomous {
                 "Auto0_shootMiddle",
                 () -> new SequentialCommandGroup(
                         // Go Backward for 10 sec
-                        // cont.drivetrain.driveForDuration(new ChassisSpeeds(-2, 0, 0), Units.Seconds.of(1)),
+                        // cont.drivetrain.driveForDuration(new ChassisVelocities(-2, 0, 0), Units.Seconds.of(1)),
                         // Call shoot from superclass
                         RobotContainer.getInstance().shooter.runFlywheelCommand().withTimeout(1),
                         
@@ -115,7 +119,7 @@ public final class Autonomous {
 
             Command shootPreLoad = new SequentialCommandGroup(
                         // Go Backward for 10 sec
-                        //cont.drivetrain.driveForDuration(new ChassisSpeeds(-2, 0, 0), Units.Seconds.of(1)),
+                        //cont.drivetrain.driveForDuration(new ChassisVelocities(-2, 0, 0), Units.Seconds.of(1)),
                         // Call shoot from superclass
                         cont.mSuperstructure.driveTargetLockAutonomous()).withTimeout(5);
 
@@ -136,7 +140,7 @@ public final class Autonomous {
             Path middlePickShoot_part1 = new Path("middlePickShoot_part1");
             Path middlePickShoot_part3 = new Path("middlePickShoot_part3");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
                     pathBuilder.build(middlePickShoot_part1),
                     cont.mSuperstructure.pathWhileIntaking("middlePickShoot_part2"),
@@ -155,7 +159,7 @@ public final class Autonomous {
             var pathBuilder = cont.drivetrain.getPathBuilder();
             Path bl_comp_part2 = new Path("bl_comp_part2");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
                     cont.mSuperstructure.pathWhileIntaking("bl_comp_par1"),
                     pathBuilder.build(bl_comp_part2),
@@ -174,7 +178,7 @@ public final class Autonomous {
 
 
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
                     //cont.mSuperstructure.driveTargetLockAutonomous().withTimeout(3),
                     //pathBuilder.build(uTurn_right_part1),
@@ -202,7 +206,7 @@ public final class Autonomous {
 
 
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
                     //cont.mSuperstructure.driveTargetLockAutonomous().withTimeout(3),
                     //pathBuilder.build(uTurn_right_part1),
@@ -273,7 +277,7 @@ public final class Autonomous {
             Path right_pick_shoot_improved_part2 = new Path("right_pick_shoot_improved_part2");
             Path right_pick_shoot_improved_part11 = new Path("right_pick_shoot_improved_part11");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     //pathBuilder.build(right_pick_shoot_improved_part1),
                     //cont.mSuperstructure.pathWhileIntaking("right_pick_shoot_improved_part1"),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
@@ -363,7 +367,7 @@ public final class Autonomous {
             Path right_pick_shoot_improved_part3 = new Path("right_pick_shoot_improved_part3");
             Path right_pick_shoot_improved_part11 = new Path("right_pick_shoot_improved_part11");
             return Commands.sequence(
-                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.kZero)),
+                    cont.drivetrain.runOnce(() -> cont.drivetrain.seedFieldCentric(Rotation2d.ZERO)),
                     new InstantCommand(() -> cont.intake.setWantedState(WantedState.EXTEND_AND_RUN)),
                     //cont.mSuperstructure.driveTargetLockAutonomous().withTimeout(2),
                     //pathBuilder.build(right_pick_shoot_improved_part1),
@@ -497,7 +501,7 @@ public final class Autonomous {
      * Returns the original or mirrored pose depending on alliance color (since the field is flipped)
      */
     private static Pose2d getPoseForAlliance(final Pose2d initialPose) {
-        if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+        if (MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED) {
             return new Pose2d(
                     Constants.FIELD_LAYOUT.getFieldLength() - initialPose.getX(),
                     Constants.FIELD_LAYOUT.getFieldWidth() - initialPose.getY(),

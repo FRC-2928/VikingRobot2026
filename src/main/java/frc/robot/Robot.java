@@ -12,10 +12,14 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 import com.ctre.phoenix6.HootAutoReplay;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.hardware.power.PowerDistribution.ModuleType;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.utils.MatchRecorder;
 import frc.robot.utils.ShooterDataCollector;
@@ -45,13 +49,8 @@ public class Robot extends LoggedRobot {
         Logger.start();
 
         mRobotContainer = RobotContainer.getInstance();
-        pdh = LoggedPowerDistribution.getInstance(Constants.CAN.Misc.pdh, ModuleType.kRev);
+        pdh = LoggedPowerDistribution.getInstance(0, Constants.CAN.Misc.pdh, ModuleType.REV);
 
-        DriverStation.silenceJoystickConnectionWarning(true);
-    }
-
-    @Override
-    public void robotInit() {
         // mRobotContainer.drivetrain.limelight.setIMUMode(1);
         // Initialize shooter data collection
         shooterDataBuilder = new ShooterLookupTableBuilder();
@@ -135,15 +134,15 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
-    public void testInit() {
+    public void utilityInit() {
         CommandScheduler.getInstance().cancelAll();
     }
 
     @Override
-    public void testPeriodic() {}
+    public void utilityPeriodic() {}
 
     @Override
-    public void testExit() {}
+    public void utilityExit() {}
 
     @Override
     public void simulationPeriodic() {}
