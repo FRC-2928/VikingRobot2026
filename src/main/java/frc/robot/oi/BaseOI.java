@@ -32,22 +32,25 @@ public abstract class BaseOI {
         public void update() {
             if (RobotState.isAutonomous()) return;
 
-            this.hid.setRumble(
-                    this.type,
+            setBothRumble(
                     (Timer.getTimestamp() % this.interval / (double) this.interval) <= this.dutyCycle
                             ? this.powerTrue
                             : this.powerFalse);
         }
 
         public void stop() {
-            this.hid.setRumble(RumbleType.LEFT_RUMBLE, 0);
-            this.hid.setRumble(RumbleType.RIGHT_RUMBLE, 0);
+            setBothRumble(0);
         }
 
         public void toggleRumble() {
             rumbleState = !rumbleState;
-            this.hid.setRumble(this.type, rumbleState ? 1 : 0);
+            setBothRumble(rumbleState ? 1 : 0);
             Logger.recordOutput("Haptics/Rumble", rumbleState);
+        }
+
+        private void setBothRumble(double power) {
+            this.hid.setRumble(RumbleType.LEFT_RUMBLE, power);
+            this.hid.setRumble(RumbleType.RIGHT_RUMBLE, power);
         }
     }
 

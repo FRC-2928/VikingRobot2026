@@ -192,8 +192,11 @@ public class Climber extends SubsystemBase {
         }
     }
 
+    @SuppressWarnings("WPILib.NoDiscard")
     public Command prepareClimber() {
-        return prepClimber(ClimberHeight.L1); // command that raises the arm before driving forward
+        return new RunCommand(() -> {
+            prepClimber(ClimberHeight.L1); // command that raises the arm before driving forward
+        });
     }
 }
 
