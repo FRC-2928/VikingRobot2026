@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 import com.ctre.phoenix6.controls.SolidColor;
 import com.ctre.phoenix6.signals.RGBWColor;
 
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.subsystems.Superstructure.RobotState;
 
 public class LEDSubsystem extends SubsystemBase {

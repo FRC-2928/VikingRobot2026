@@ -6,13 +6,17 @@ package frc.robot.subsystems;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.subsystems.ClimberIO.ClimberIOInputs;
 
@@ -59,11 +63,11 @@ public class Climber extends SubsystemBase {
 
     // changes the target heights based on the current height
     public void ascend() {
-        if (inputs.height == ClimberHeight.HOMEPOS.height && DriverStation.isTeleopEnabled()) {
+        if (inputs.height == ClimberHeight.HOMEPOS.height && RobotState.isTeleopEnabled()) {
             // when the robot is in teleop
             this.targetHeight = ClimberHeight.L1;
             this.currentState = ClimberState.TELEOP_ASCENDING;
-        } else if (DriverStation.isAutonomousEnabled()){
+        } else if (RobotState.isAutonomousEnabled()){
             //when the robot is in auto
             this.targetHeight = ClimberHeight.L1;
             this.currentState = ClimberState.AUTO_ASCENDING;
@@ -188,9 +192,10 @@ public class Climber extends SubsystemBase {
         }
     }
 
+    @SuppressWarnings("WPILib.NoDiscard")
     public Command prepareClimber() {
         return new RunCommand(() -> {
-            prepClimber(ClimberHeight.L1); //command that raises the arm of the robot before driving forward
+            prepClimber(ClimberHeight.L1); // command that raises the arm before driving forward
         });
     }
 }

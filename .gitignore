@@ -155,6 +155,7 @@ gradle-app.setting
 # DO NOT REMOVE .classpath and .project
 .classpath
 .project
+.settings/
 bin/
 
 # IntelliJ
@@ -168,6 +169,8 @@ out/
 .fleet
 
 # Simulation GUI and other tools window save file
+networktables.json
+simgui.json
 *-window.json
 
 # Simulation data log directory
@@ -176,9 +179,9 @@ logs/
 # Folder that has CTRE Phoenix Sim device config storage
 ctre_sim/
 
-# VS cide eclipse user profile
-org.eclipse.*
+# clangd
+/.cache
+compile_commands.json
 
-# Simulation
-simgui-ds.json
-simgui.json
+# Eclipse generated file for annotation processors
+.factorypath

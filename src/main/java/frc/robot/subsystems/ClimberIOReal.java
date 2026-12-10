@@ -12,16 +12,16 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.hardware.discrete.DigitalInput;
+import org.wpilib.system.RobotController;
+import org.wpilib.simulation.DCMotorSim;
 import frc.robot.Constants;
 
 // Franklin needs to finish once the climber design is done.
@@ -73,7 +73,7 @@ public class ClimberIOReal implements ClimberIO {
 
     //simultation interface
     private DCMotorSim climberDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, 25),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, 25),
             DCMotor.getKrakenX60(1));
 
     final PositionVoltage request = new PositionVoltage(0).withSlot(0);
@@ -124,8 +124,8 @@ public class ClimberIOReal implements ClimberIO {
 
         climberDCMotorSim.update(0.02);
 
-        climberSim.setRawRotorPosition(climberDCMotorSim.getAngularPositionRad() / (2.0 * Math.PI));
-        climberSim.setRotorVelocity(climberDCMotorSim.getAngularVelocityRadPerSec() / (2.0 * Math.PI));
+        climberSim.setRawRotorPosition(climberDCMotorSim.getAngularPosition() / (2.0 * Math.PI));
+        climberSim.setRotorVelocity(climberDCMotorSim.getAngularVelocity() / (2.0 * Math.PI));
 
     }
 

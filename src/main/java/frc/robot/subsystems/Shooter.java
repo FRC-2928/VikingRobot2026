@@ -2,14 +2,14 @@ package frc.robot.subsystems;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.FunctionalCommand;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.Constants.Shooter.AimValues;
 import frc.robot.RobotContainer;
@@ -84,7 +84,7 @@ public class Shooter extends SubsystemBase {
             // Hood angle is between 0 (home) and 40 (up) degreesaq
             // Aimvalues expects shoot angle between 80 (home) and 40 (up) degrees
             // This line converts the requested angle to hood setpoint, and clamps between 0 and 40
-            Angle requestedAngle = Units.Degrees.of(MathUtil.clamp(80 - val.hoodAngle.in(Units.Degrees), 0, 40));
+            Angle requestedAngle = Units.Degrees.of(Math.clamp(80 - val.hoodAngle.in(Units.Degrees), 0, 40));
             this.io.rotateHood(requestedAngle);
         }
     }
@@ -182,7 +182,7 @@ public class Shooter extends SubsystemBase {
                 // Hood angle is between 0 (home) and 40 (up) degrees
                 // Aimvalues expects shoot angle between 80 (home) and 40 (up) degrees
                 // This line converts the requested angle to hood setpoint, and clamps between 0 and 40
-                Angle requestedAngle = Units.Degrees.of(MathUtil.clamp(80 - val.hoodAngle.in(Units.Degrees), 0, 40));
+                Angle requestedAngle = Units.Degrees.of(Math.clamp(80 - val.hoodAngle.in(Units.Degrees), 0, 40));
                 this.io.rotateHood(requestedAngle);
             }
         }

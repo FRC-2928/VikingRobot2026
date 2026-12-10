@@ -1,6 +1,6 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Volts;
 
 import java.util.List;
 
@@ -26,16 +26,16 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.system.RobotController;
+import org.wpilib.simulation.DCMotorSim;
 import frc.robot.Constants;
 
 public class ShooterIOReal implements ShooterIO {
@@ -49,16 +49,16 @@ public class ShooterIOReal implements ShooterIO {
 
     // --------------------- Simulation Interfaces ---------------------
     private DCMotorSim flywheelADCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, Constants.Shooter.flywheelGearRatio),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, Constants.Shooter.flywheelGearRatio),
             DCMotor.getKrakenX60(1));
     private DCMotorSim flywheelBDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, Constants.Shooter.flywheelGearRatio),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, Constants.Shooter.flywheelGearRatio),
             DCMotor.getKrakenX60(1));
     private DCMotorSim hoodDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX44(1), 0.001, Constants.Shooter.hoodGearRatio),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX44(1), 0.001, Constants.Shooter.hoodGearRatio),
             DCMotor.getKrakenX44(1));
     private DCMotorSim kickerDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX44(1), 0.001, Constants.Shooter.kickerGearRatio),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX44(1), 0.001, Constants.Shooter.kickerGearRatio),
             DCMotor.getKrakenX44(1));
 
     /// Status Signals -- values from the motor(s) to monitor and log
@@ -264,7 +264,7 @@ public class ShooterIOReal implements ShooterIO {
 
         // Hood angle is between 0 (home) and 40 (up) degrees -- clamp it to ensure that
         // the nudges don't try to exceed the physical limits of the system
-        var clampedHoodAngleDegrees = MathUtil.clamp(targetHoodAngleDegrees, 0, 40);
+        var clampedHoodAngleDegrees = Math.clamp(targetHoodAngleDegrees, 0, 40);
         targetHoodAngle = Units.Degrees.of(clampedHoodAngleDegrees);
         Logger.recordOutput("Shooter/angleNudgeDegrees", Units.Degrees.of(angleNudgeDegrees));
         Logger.recordOutput("Shooter/targetHoodAngle", targetHoodAngle) ;
@@ -337,21 +337,21 @@ public class ShooterIOReal implements ShooterIO {
         kickerDCMotorSim.update(0.02);
 
         flywheelASimState.setRawRotorPosition(
-                flywheelADCMotorSim.getAngularPosition().times(Constants.Shooter.flywheelGearRatio));
+                flywheelADCMotorSim.getAngularPosition() * Constants.Shooter.flywheelGearRatio);
         flywheelASimState.setRotorVelocity(
-                flywheelADCMotorSim.getAngularVelocity().times(Constants.Shooter.flywheelGearRatio));
+                flywheelADCMotorSim.getAngularVelocity() * Constants.Shooter.flywheelGearRatio);
 
         flywheelBSimState.setRawRotorPosition(
-                flywheelBDCMotorSim.getAngularPosition().times(Constants.Shooter.flywheelGearRatio));
+                flywheelBDCMotorSim.getAngularPosition() * Constants.Shooter.flywheelGearRatio);
         flywheelBSimState.setRotorVelocity(
-                flywheelBDCMotorSim.getAngularVelocity().times(Constants.Shooter.flywheelGearRatio));
+                flywheelBDCMotorSim.getAngularVelocity() * Constants.Shooter.flywheelGearRatio);
 
-        hoodSimState.setRawRotorPosition(hoodDCMotorSim.getAngularPosition().times(Constants.Shooter.hoodGearRatio));
-        hoodSimState.setRotorVelocity(hoodDCMotorSim.getAngularVelocity().times(Constants.Shooter.hoodGearRatio));
+        hoodSimState.setRawRotorPosition(hoodDCMotorSim.getAngularPosition() * Constants.Shooter.hoodGearRatio);
+        hoodSimState.setRotorVelocity(hoodDCMotorSim.getAngularVelocity() * Constants.Shooter.hoodGearRatio);
 
         kickerSimState.setRawRotorPosition(
-                kickerDCMotorSim.getAngularPosition().times(Constants.Shooter.kickerGearRatio));
-        kickerSimState.setRotorVelocity(kickerDCMotorSim.getAngularVelocity().times(Constants.Shooter.kickerGearRatio));
+                kickerDCMotorSim.getAngularPosition() * Constants.Shooter.kickerGearRatio);
+        kickerSimState.setRotorVelocity(kickerDCMotorSim.getAngularVelocity() * Constants.Shooter.kickerGearRatio);
     }
 
     /**

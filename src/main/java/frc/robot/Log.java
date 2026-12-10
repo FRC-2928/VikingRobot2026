@@ -1,9 +1,13 @@
 package frc.robot;
 
-import edu.wpi.first.hal.DriverStationJNI;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.hardware.hal.DriverStationJNI;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.command2.SubsystemBase;
 
 import java.util.Arrays;
 
@@ -96,13 +100,13 @@ public final class Log extends SubsystemBase {
     // the driver station with a full stack trace
     public static void error(final Exception error) {
         Log.writeln("! ERROR: ", error.getLocalizedMessage(), " !");
-        DriverStation.reportError(error.getLocalizedMessage(), error.getStackTrace());
+        DriverStationErrors.reportError(error.getLocalizedMessage(), error.getStackTrace());
     }
 
     /// Writes a warning to the buffer, trims old leading lines, dirties the network entry, and transmits the warning to
     // the driver station without a stack trace
     public static void warning(String str) {
-        DriverStationJNI.sendError(true, 0, false, str, "", "", true);
+        DriverStationJNI.sendError(true, 0, str, "", "", true);
 
         str += '\n';
 
@@ -117,7 +121,7 @@ public final class Log extends SubsystemBase {
     // the driver station with a full stack trace
     public static void warningFull(final String warning) {
         Log.writeln("! WARNING: ", warning, " !");
-        DriverStation.reportWarning(warning, Thread.currentThread().getStackTrace());
+        DriverStationErrors.reportWarning(warning, Thread.currentThread().getStackTrace());
     }
 
     /// Trims as many leading lines is necessary so that the buffer contains less
@@ -136,7 +140,7 @@ public final class Log extends SubsystemBase {
     @Override
     public void periodic() {
         if (this.dirty || true) {
-            SmartDashboard.putString("SystemLog", this.log.toString());
+            Telemetry.log("SystemLog", this.log.toString());
             this.dirty = false;
         }
     }

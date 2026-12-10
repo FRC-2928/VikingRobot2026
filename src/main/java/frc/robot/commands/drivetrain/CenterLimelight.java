@@ -4,17 +4,17 @@
 
 package frc.robot.commands.drivetrain;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.command2.Command;
 
 import frc.robot.Constants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -61,7 +61,7 @@ public class CenterLimelight extends Command {
         this.offset = new Transform2d(
             offsetX.plus(Constants.Drivetrain.halfRobotWidthBumpersOn), // x offset + half robot width, so offset of 0 means the bumper will touch the tag
             offsetY,                                                    // y offset, so offset of 0 means the center of robot will be aligned with center of tag in left/right direction
-            new Rotation2d(offsetTheta).plus(Rotation2d.kPi));          // theta offset + half rotation (pi radians), so offset of 0 means robot front will face the tag
+            new Rotation2d(offsetTheta).plus(Rotation2d.PI));          // theta offset + half rotation (pi radians), so offset of 0 means robot front will face the tag
         this.centerPIDx = Constants.Drivetrain.Auto.centerLimelight.createController();
         this.centerPIDy = Constants.Drivetrain.Auto.centerLimelight.createController();
         this.centerRotationPid = Constants.Drivetrain.Auto.centerTheta.createController();
@@ -96,7 +96,7 @@ public class CenterLimelight extends Command {
         this.omega = centerRotationPid.calculate(robotPose.getRotation().getRadians(), this.targetPose.getRotation().getRadians());
         // Convert blue origin chassis speed to robot relative chassis speed and apply control
         mDrivetrain.controlRobotDrivetrainAutonomus(
-            ChassisSpeeds.fromFieldRelativeSpeeds(this.xSpeed, this.ySpeed, this.omega, robotPose.getRotation()));
+            new ChassisVelocities(this.xSpeed, this.ySpeed, this.omega).toRobotRelative(robotPose.getRotation()));
 
         var limelight = mDrivetrain.limelightLeft;
         Logger.recordOutput("Drivetrain/Auto/Center Is Finished", false);

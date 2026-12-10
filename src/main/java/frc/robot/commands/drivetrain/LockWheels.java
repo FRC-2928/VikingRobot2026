@@ -1,7 +1,7 @@
 package frc.robot.commands.drivetrain;
 
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.command2.Command;
 
 import frc.robot.oi.DriverOI;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -20,7 +20,8 @@ public class LockWheels extends Command {
     public void execute() {
         mDrivetrain.halt();
         if (mDrivetrain != null) {
-            mDriverOI.getHID().setRumble(RumbleType.kBothRumble, 0.25);
+            mDriverOI.getHID().setRumble(RumbleType.LEFT_RUMBLE, 0.25);
+            mDriverOI.getHID().setRumble(RumbleType.RIGHT_RUMBLE, 0.25);
         }
     }
 
@@ -28,7 +29,8 @@ public class LockWheels extends Command {
     public void end(final boolean interrupted) {
         // mDrivetrain.control(Drivetrain.State.forward());
         if (mDriverOI != null) {
-            mDriverOI.getHID().setRumble(RumbleType.kBothRumble, 0);
+            mDriverOI.getHID().setRumble(RumbleType.LEFT_RUMBLE, 0);
+            mDriverOI.getHID().setRumble(RumbleType.RIGHT_RUMBLE, 0);
         }
     }
 }

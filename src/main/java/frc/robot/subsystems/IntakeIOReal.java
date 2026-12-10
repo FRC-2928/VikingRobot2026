@@ -22,17 +22,17 @@ import com.ctre.phoenix6.signals.ReverseLimitValue;
 import com.ctre.phoenix6.sim.ChassisReference;
 import com.ctre.phoenix6.sim.TalonFXSimState;
 
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Velocity;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Velocity;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.system.RobotController;
+import org.wpilib.simulation.DCMotorSim;
 import frc.robot.Constants;
 
 public class IntakeIOReal implements IntakeIO {
@@ -67,12 +67,12 @@ public class IntakeIOReal implements IntakeIO {
 
     // For Simulation
     private DCMotorSim expansionDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(
+            Models.singleJointedArmFromPhysicalConstants(
                     DCMotor.getKrakenX60(1), 0.001, Constants.Intake.DISTANCE_CONVERSION_RATIO),
             DCMotor.getKrakenX60(1));
 
     private DCMotorSim rollerDCMotorSim = new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), 0.001, Constants.Intake.INTAKE_ROLLER_GEARING),
+            Models.singleJointedArmFromPhysicalConstants(DCMotor.getKrakenX60(1), 0.001, Constants.Intake.INTAKE_ROLLER_GEARING),
             DCMotor.getKrakenX60(1));
 
     public IntakeIOReal() {
@@ -319,9 +319,9 @@ public class IntakeIOReal implements IntakeIO {
 
         // 5) Feed DC motor sim position and velocity back to the motor controller sim state to complete the sim loop
         expansionMotorSimState.setRawRotorPosition(
-                expansionDCMotorSim.getAngularPosition().times(Constants.Intake.DISTANCE_CONVERSION_RATIO));
+                expansionDCMotorSim.getAngularPosition() * Constants.Intake.DISTANCE_CONVERSION_RATIO);
         expansionMotorSimState.setRotorVelocity(
-                expansionDCMotorSim.getAngularVelocity().times(Constants.Intake.DISTANCE_CONVERSION_RATIO));
+                expansionDCMotorSim.getAngularVelocity() * Constants.Intake.DISTANCE_CONVERSION_RATIO);
 
         // rollerMotorSimState.setRawRotorPosition(
         //         rollerDCMotorSim.getAngularPosition().times(Constants.Intake.rollerMotorGearRatio));
@@ -330,7 +330,7 @@ public class IntakeIOReal implements IntakeIO {
 
         // 5) Set the Limit Swiches
         expansionMotorSimState.setReverseLimit(
-                expansionDCMotorSim.getAngularPosition().lte(Units.Rotations.zero()));
+                expansionDCMotorSim.getAngularPosition() <= 0.0);
     }
 
     /**
