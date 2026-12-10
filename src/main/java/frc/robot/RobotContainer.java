@@ -4,18 +4,18 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.auto.AutoChooser;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import org.wpilib.system.Timer;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.RobotModeTriggers;
 import frc.robot.generated.TunerConstants;
 import frc.robot.oi.DriverOI;
 import frc.robot.oi.OperatorOI;
@@ -128,11 +128,11 @@ public class RobotContainer {
     }
 
     public void setTeleopStartTime() {
-        this.teleopStart = Timer.getFPGATimestamp();
+        this.teleopStart = Timer.getTimestamp();
     }
 
     public double getTeleopMatchTime() {
-        return Timer.getFPGATimestamp() - this.teleopStart;
+        return Timer.getTimestamp() - this.teleopStart;
     }
     // public String getDriveMode() {
     //     return this.driveModeChooser.get();

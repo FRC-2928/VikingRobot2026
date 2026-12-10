@@ -12,9 +12,13 @@ import java.util.Optional;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.math.interpolation.InterpolatingTreeMap;
+import org.wpilib.units.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
 import frc.robot.Constants;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
@@ -119,19 +123,19 @@ public class MatchRecorder {
             teleopExit();
         }
 
-        String eventCode = DriverStation.getEventName();
-        int matchNum     = DriverStation.getMatchNumber();
+        String eventCode = MatchState.getEventName();
+        int matchNum     = MatchState.getMatchNumber();
         boolean hasFmsInfo = (eventCode != null && !eventCode.isEmpty()) || matchNum != 0;
 
         String fileName;
         if (hasFmsInfo) {
             if (eventCode == null || eventCode.isEmpty()) eventCode = "unknown";
             String matchStr    = String.valueOf(matchNum);
-            Optional<DriverStation.Alliance> allianceOpt = DriverStation.getAlliance();
+            Optional<Alliance> allianceOpt = MatchState.getAlliance();
             String allianceStr = allianceOpt.isPresent()
-                    ? (allianceOpt.get() == DriverStation.Alliance.Red ? "Red" : "Blue")
+                    ? (allianceOpt.get() == Alliance.RED ? "Red" : "Blue")
                     : "Unknown";
-            int location = DriverStation.getLocation().orElse(0);
+            int location = MatchState.getLocation().orElse(0);
             fileName = "shots_" + eventCode + "_match" + matchStr + "_" + allianceStr + location + ".csv";
         } else {
             // No FMS connection — use local date/time so each session gets a unique file
@@ -174,7 +178,7 @@ public class MatchRecorder {
      */
     public void recordShot(CommandSwerveDrivetrain drivetrain, Shooter shooter) {
         // Guard: only record during teleop (sub-task 3.6)
-        if (!DriverStation.isTeleop()) {
+        if (!RobotState.isTeleop()) {
             return;
         }
 

@@ -2,7 +2,7 @@ package frc.robot.commands.climber;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.command2.Command;
 import frc.robot.Robot;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Climber.ClimberHeight;

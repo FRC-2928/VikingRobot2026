@@ -17,6 +17,6 @@ public record SuperstructureContext(RobotGoal goal, ShooterState shooterState, D
 
     /** Convenience constructor for cycles where no subsystem state is needed yet. */
     public SuperstructureContext(RobotGoal goal) {
-        this(goal, new ShooterState(), new DrivetrainState(false, null, null), new HopperFloorState(false, false)); //TODO: Make this correct
+        this(goal, new ShooterState(false, false), new DrivetrainState(false, null, null), new HopperFloorState(false, false)); //TODO: Make this correct
     }
 }

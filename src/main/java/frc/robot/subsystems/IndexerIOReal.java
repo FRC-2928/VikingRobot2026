@@ -16,9 +16,9 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
 import frc.robot.Constants;
 
 public class IndexerIOReal implements IndexerIO {
@@ -112,18 +112,18 @@ public class IndexerIOReal implements IndexerIO {
     @Override
     public void setSpeedIndexer(double dutyCycle) {
         // Do a feed forward later
-        indexer.setControl(new DutyCycleOut(MathUtil.clamp(dutyCycle, -1, 1)));
+        indexer.setControl(new DutyCycleOut(Math.clamp(dutyCycle, -1, 1)));
     }
 
     @Override
     public void setSpeedStarWheels(double dutyCycle) {
-        starWheels.setControl(new DutyCycleOut(MathUtil.clamp(dutyCycle, -1, 1)));
+        starWheels.setControl(new DutyCycleOut(Math.clamp(dutyCycle, -1, 1)));
     }
     
 
     @Override
     public void runIndexer() {
-        // indexer.setControl(new DutyCycleOut(MathUtil.clamp(Tuning.intakeVelocity.get(), -1, 1)));
+        // indexer.setControl(new DutyCycleOut(Math.clamp(Tuning.intakeVelocity.get(), -1, 1)));
         indexer.setControl(indexerVelocityVoltage.withVelocity(60));
         //indexer.setControl(new VoltageOut(8));
     }

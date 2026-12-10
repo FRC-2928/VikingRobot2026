@@ -12,16 +12,20 @@ import org.littletonrobotics.junction.Logger;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.ParallelDeadlineGroup;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.Trigger;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.Intake.WantedState;
 
@@ -489,24 +493,24 @@ public class Superstructure extends SubsystemBase {
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     private void checkTransitionFromDisabled() {
-        if (DriverStation.isAutonomousEnabled()) {
+        if (RobotState.isAutonomousEnabled()) {
             currentState = RobotState.AUTONOMOUS;
         }
 
-        if (DriverStation.isTeleopEnabled()) {
+        if (RobotState.isTeleopEnabled()) {
             currentState = RobotState.FREE_DRIVE;
         }
     }
 
     private void checkTransitionFromAutonomous() {
         // should never happen -- precautionary fallback though
-        if (DriverStation.isTeleopEnabled()) {
+        if (RobotState.isTeleopEnabled()) {
             currentState = RobotState.FREE_DRIVE;
         }
 
         // robot state should ALWAYS transition through disabled in between match phases...
         // we'll set the expectation appropriately...
-        if (DriverStation.isDisabled()) {
+        if (RobotState.isDisabled()) {
             currentState = RobotState.DISABLED;
         }
     }
@@ -611,24 +615,24 @@ public class Superstructure extends SubsystemBase {
     }
 
     public boolean isHubActive() {
-        Optional<Alliance> alliance = DriverStation.getAlliance();
+        Optional<Alliance> alliance = MatchState.getAlliance();
         // If we have no alliance, we cannot be enabled, therefore no hub.
         if (alliance.isEmpty()) {
             return false;
         }
         // Hub is always enabled in autonomous.
-        if (DriverStation.isAutonomousEnabled()) {
+        if (RobotState.isAutonomousEnabled()) {
             return true;
         }
         // At this point, if we're not teleop enabled, there is no hub.
-        if (!DriverStation.isTeleopEnabled()) {
+        if (!RobotState.isTeleopEnabled()) {
             return false;
         }
 
         // We're teleop enabled, compute.
         double matchTime = mRobotContainer.getTeleopMatchTime();
         double secondsLeftTeleop = 140 - matchTime;
-        String gameData = DriverStation.getGameSpecificMessage();
+        String gameData = MatchState.getGameData();
         // If we have no game data, we cannot compute, assume hub is active, as its likely early in teleop.
         if (gameData.isEmpty()) {
             return true;

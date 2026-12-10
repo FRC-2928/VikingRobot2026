@@ -1,6 +1,10 @@
 package frc.robot.superstructure;
 
-import edu.wpi.first.wpilibj.DriverStation;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
 import frc.robot.subsystems.DriveGoal;
 import frc.robot.subsystems.hopperfloor.HopperFloorGoal;
 import frc.robot.subsystems.shooter.ShooterGoal;
@@ -71,8 +75,8 @@ public class GoalResolver {
      * </ul>
      */
     public RobotGoal resolve() {
-        final DriveGoal drive = DriverStation.isAutonomous() ? DriveGoal.AUTONOMOUS : driveIntent;
-        final ShooterGoal shooter = shooterIntent;
+        final DriveGoal drive = RobotState.isAutonomous() ? DriveGoal.AUTONOMOUS : driveIntent;
+		final ShooterGoal shooter = shooterIntent;
         final HopperFloorGoal hopperFloor = hopperIntent;
 
         return RobotGoal.builder()

@@ -2,9 +2,9 @@ package frc.robot.subsystems;
 
 import org.littletonrobotics.junction.AutoLog;
 
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
 
 public interface ClimberIO {
     @AutoLog

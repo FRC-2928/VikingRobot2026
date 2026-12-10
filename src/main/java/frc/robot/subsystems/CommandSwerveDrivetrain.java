@@ -1,11 +1,11 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Degrees;
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.Inches;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Volts;
 
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +21,7 @@ import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.ffi.StatusSignalNative.return_values_t;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
@@ -29,42 +30,51 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.FieldCentricFacingAngle;
 
 import choreo.auto.AutoFactory;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.FunctionalCommand;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.Subsystem;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.units.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Time;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.system.Notifier;
+import org.wpilib.system.RobotController;
+import org.wpilib.system.Timer;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.FunctionalCommand;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.Subsystem;
+import org.wpilib.command2.sysid.SysIdRoutine;
+import org.wpilib.command2.sysid.SysIdRoutine.Mechanism;
+
 import frc.robot.LimelightHelpers;
 import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 import frc.robot.RobotContainer;
-import frc.robot.lib.BLine.FollowPath;
-import frc.robot.lib.BLine.Path;
+import bline.path.Path;
+import bline.commands.FollowPath;
+import bline.commands.FollowPathV2;
+import bline.following.DriveType;
 import frc.robot.oi.BaseOI;
 import frc.robot.subsystems.ModuleIOInputsAutoLogged;
 import frc.robot.subsystems.SwerveIOInputsAutoLogged;
@@ -129,9 +139,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     @AutoLog
     public static class SwerveIOInputs {
         public Pose2d Pose = new Pose2d();
-        public ChassisSpeeds Speeds = new ChassisSpeeds();
-        public SwerveModuleState[] ModuleStates;
-        public SwerveModuleState[] ModuleTargets;
+        public ChassisVelocities chassisVelocity = new ChassisVelocities();
+        public SwerveModuleVelocity[] moduleVelocities;
+        public SwerveModuleVelocity[] ModuleTargets;
         public SwerveModulePosition[] ModulePositions;
         public Rotation2d RawHeading = new Rotation2d();
         public double Timestamp;
@@ -142,10 +152,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         void logState(SwerveDrivetrain.SwerveDriveState state) {
             this.Pose = state.Pose;
             this.RawHeading = state.RawHeading;
-            this.ModuleStates = state.ModuleStates;
+            this.moduleVelocities = state.ModuleVelocities;
             this.ModuleTargets = state.ModuleTargets;
             this.ModulePositions = state.ModulePositions;
-            this.Speeds = state.Speeds;
+            this.chassisVelocity = state.Velocity;
             this.SuccessfulDaqs = state.SuccessfulDaqs;
             this.FailedDaqs = state.FailedDaqs;
             this.OdometryPeriod = state.OdometryPeriod;
@@ -164,17 +174,17 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     /// Targeted System State
     private WantedState mDesiredState = WantedState.IDLE;
     /// Swerve Drive State
-    private SwerveDriveState mCurrentSwerveState = new SwerveDriveState();
+    private SwerveDriveState mCurrentSwerveState = new SwerveDriveState(4);
 
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
     private double startTime = 0.0;
 
-    /* Blue alliance sees forward as 0 degrees (toward red alliance wall) */
-    private static final Rotation2d kBlueAlliancePerspectiveRotation = Rotation2d.kZero;
-    /* Red alliance sees forward as 180 degrees (toward blue alliance wall) */
-    private static final Rotation2d kRedAlliancePerspectiveRotation = Rotation2d.k180deg;
+    /** Blue alliance sees forward as 0 degrees (toward red alliance wall) */
+    private static final Rotation2d BLUE_ALLIANCE_FORWARD_DIRECTION = Rotation2d.ZERO;
+    /** Red alliance sees forward as 180 degrees (toward blue alliance wall) */
+    private static final Rotation2d RED_ALLIANCE_FORWARD_DIRECTION = Rotation2d.k180deg;
     /* Keep track if we've ever applied the operator perspective before or not */
     private boolean m_hasAppliedOperatorPerspective = false;
 
@@ -204,7 +214,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             .withDeadband(maxSpeed * 0.1) // Add a 10% deadband
             .withRotationalDeadband(maxAngularRate * 0.1)
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage) // Use open-loop control for drive motors
-            .withDesaturateWheelSpeeds(true)
+            .withDesaturateWheelVelocities(true)
             .withHeadingPID(8.0, 0.0, 0.25);
 
     /* Setting up bindings for necessary control of the swerve drive platform */
@@ -212,15 +222,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             .withDeadband(maxSpeed * 0.1)
             .withRotationalDeadband(maxAngularRate * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage) // Use open-loop control for drive motors
-            .withDesaturateWheelSpeeds(true);
+            .withDesaturateWheelVelocities(true);
 
-    private final SwerveRequest.ApplyFieldSpeeds driveApplyFieldSpeeds = new SwerveRequest.ApplyFieldSpeeds()
+    private final SwerveRequest.ApplyFieldVelocity driveApplyFieldSpeeds = new SwerveRequest.ApplyFieldVelocity()
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage) // Use open-loop control for drive motors
-            .withDesaturateWheelSpeeds(true);
+            .withDesaturateWheelVelocities(true);
 
     private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
 
-    private double lastUpdate = Timer.getFPGATimestamp();
+    private double lastUpdate = Timer.getTimestamp();
 
     /* Swerve requests to apply during SysId characterization */
     private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization =
@@ -230,16 +240,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization =
             new SwerveRequest.SysIdSwerveRotation();
 
-    private FollowPath.Builder pathBuilder;
+    private FollowPathV2.Builder mPathBuilder;
     private AutoFactory autoFactory;
     private final PIDController xController = new PIDController(5, 0.0, 0);
     private final PIDController headingController = new PIDController(5, 0.0, 0.2);
     private final PIDController adjustY = new PIDController(0.5, 0, 0);
 
-    private final SwerveRequest.ApplyRobotSpeeds applyRobotSpeeds = new SwerveRequest.ApplyRobotSpeeds()
+    private final SwerveRequest.ApplyRobotVelocity applyRobotSpeeds = new SwerveRequest.ApplyRobotVelocity()
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
 
-    private ChassisSpeeds currentChassisSpeeds = new ChassisSpeeds();
+    private ChassisVelocities currentChassisVelocities = new ChassisVelocities();
 
     public final Limelight limelightLeft = new Limelight("limelight-left");
     //shooter
@@ -282,8 +292,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final PIDController choreoYController = new PIDController(5, 0, 0);
     private final PIDController choreoHeadingController = new PIDController(5, 0, 0.2);
 
-    private Rotation2d snapToHeading = (!DriverStation.getAlliance().isEmpty()
-                    && DriverStation.getAlliance().get() == Alliance.Red)
+    private Rotation2d snapToHeading = (!MatchState.getAlliance().isEmpty()
+                    && MatchState.getAlliance().get() == Alliance.RED)
             ? new Rotation2d(Math.PI)
             : new Rotation2d(0);
 
@@ -355,14 +365,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
         // B-Line path builder
-        pathBuilder = initializeFollowPathBuilder();
+        mPathBuilder = initializeFollowPathBuilder();
         autoFactory = initializeChoreoAutoFactory();
         headingController.enableContinuousInput(-Math.PI, Math.PI);
         configureSignals();
     }
 
-    public FollowPath.Builder getPathBuilder() {
-        return pathBuilder;
+    public FollowPathV2.Builder getPathBuilder() {
+        return mPathBuilder;
     }
 
     private void configureSignals() {
@@ -441,7 +451,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
         // B-Line path builder
-        pathBuilder = initializeFollowPathBuilder();
+        mPathBuilder = initializeFollowPathBuilder();
         autoFactory = initializeChoreoAutoFactory();
         headingController.enableContinuousInput(-Math.PI, Math.PI);
         configureSignals();
@@ -485,26 +495,27 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
 
         // B-Line path builder
-        pathBuilder = initializeFollowPathBuilder();
+        mPathBuilder = initializeFollowPathBuilder();
         autoFactory = initializeChoreoAutoFactory();
         headingController.enableContinuousInput(-Math.PI, Math.PI);
         configureSignals();
     }
 
     // Create a reusable builder with your robot's configuration
-    private FollowPath.Builder initializeFollowPathBuilder() {
-        return new FollowPath.Builder(
-                        this, // The drive subsystem to require
-                        this::getCurrentPose2D, // Supplier for current robot pose
-                        this::getCurrentChassisSpeeds, // Supplier for current speeds
-                        this::controlRobotDrivetrainAutonomus, // Consumer to drive the robot
-                        xController, // Translation PID
-                        headingController, // Rotation PID
-                        // TODO: Figure this out
-                        new PIDController(2.0, 0.0, 0.0) // Cross-track PID
-                        )
-                .withDefaultShouldFlip() // Auto-flip for red alliance
-                .withPoseReset(this::resetPose); // Reset odometry at path start
+    private FollowPathV2.Builder initializeFollowPathBuilder() {
+        FollowPathV2.Builder pathBuilder = new FollowPathV2.Builder(
+            DriveType.SWERVE,                       // The drive type
+            this,                                   // The drive subsystem to require
+            this::getCurrentPose2D,                 // Supplier for current robot pose
+            this::resetPose,                        // Function to reset odometry at path start
+            this::getCurrentChassisVelocities,      // Supplier for current chassis velocities
+            this::controlRobotDrivetrainAutonomus,  // Consumer function to drive the robot
+            xController,                            // Translational PID Controller
+            headingController,                      // Rotational PID Controller
+            // TODO: Figure this out
+            new PIDController(2.0, 0.0, 0.0) // Cross-track PID
+        ).withDefaultShouldFlip();  // Auto-flip for red alliance
+        return pathBuilder;
     }
 
     private AutoFactory initializeChoreoAutoFactory() {
@@ -515,16 +526,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     @Override
     public void periodic() {
         // handle state transitions as applicable
-        startTime = Timer.getFPGATimestamp();
+        startTime = Timer.getTimestamp();
         mCurrentState = handleStateTransition();
         applyStates();
-        Logger.recordOutput("Drivetrain/StateApplicationTime", Timer.getFPGATimestamp() - startTime);
+        Logger.recordOutput("Drivetrain/StateApplicationTime", Timer.getTimestamp() - startTime);
 
         fieldLog.setRobotPose(mCurrentSwerveState.Pose);
         // apply the latest state
         applyStates(); 
         mCurrentSwerveState = this.getStateCopy();
-        startTime = Timer.getFPGATimestamp();
+        startTime = Timer.getTimestamp();
         Logger.recordOutput("Drivetrain/currentPose", mCurrentSwerveState.Pose);
         Logger.recordOutput("Drivetrain/currentState", mCurrentState);
         Logger.recordOutput("Drivetrain/DesiredLimelightIMUMode", mDesiredLimelightIMUMode);
@@ -536,7 +547,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Logger.recordOutput("Drivetrain/isAtOtherAlliance", isAtOtherAllianceHome());
         Logger.recordOutput("Drivetrain/isInlineWithHub", isInlineWithHubY());
         
-        Logger.recordOutput("Drivetrain/LoggingTime", Timer.getFPGATimestamp() - startTime);
+        Logger.recordOutput("Drivetrain/LoggingTime", Timer.getTimestamp() - startTime);
         this.updateModuleInputs(frontLeftInputs, frontRightInputs, backLeftInputs, backRightInputs);
 
         Logger.processInputs("Subsystems/Drive/Module Data/Front Left", frontLeftInputs);
@@ -551,16 +562,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
          * Otherwise, only check and apply the operator perspective if the DS is disabled.
          * This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
          */
-        if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-            DriverStation.getAlliance().ifPresent(allianceColor -> {
+        if (!m_hasAppliedOperatorPerspective || RobotState.isDisabled()) {
+            MatchState.getAlliance().ifPresent(allianceColor -> {
                 setOperatorPerspectiveForward(
-                        allianceColor == Alliance.Red
+                        allianceColor == Alliance.RED
                                 ? kRedAlliancePerspectiveRotation
                                 : kBlueAlliancePerspectiveRotation);
                 m_hasAppliedOperatorPerspective = true;
             });
         }
-        startTime = Timer.getFPGATimestamp();
+        startTime = Timer.getTimestamp();
         applyLimelightIMUMode();
 
         for (Limelight limelight : limelights) {
@@ -579,7 +590,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 }
             }
         }
-        Logger.recordOutput("Drivetrain/LimelightUpdates", Timer.getFPGATimestamp() - startTime);
+        Logger.recordOutput("Drivetrain/LimelightUpdates", Timer.getTimestamp() - startTime);
     }
 
     public boolean isUpdateable(PoseEstimate posEst) {
@@ -639,8 +650,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             case SYS_ID:
                 break;
             case TELEOP_DRIVE: {
-                ChassisSpeeds freeDriveSpeeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
-                this.setControl((driveApplyFieldSpeeds.withSpeeds(freeDriveSpeeds)));
+                ChassisVelocities freeDriveSpeeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
+                this.setControl((driveApplyFieldSpeeds.withVelocity(freeDriveSpeeds)));
                 break;
             }
             case AUTONOMOUS: {
@@ -649,10 +660,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 break;
             }
             case ROTATION_LOCK: {
-                ChassisSpeeds rotLockSpeeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
+                ChassisVelocities rotLockSpeeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
                 this.setControl((driveAndPoint
-                    .withVelocityX(rotLockSpeeds.vxMetersPerSecond)
-                    .withVelocityY(rotLockSpeeds.vyMetersPerSecond)
+                    .withVelocityX(rotLockSpeeds.vx)
+                    .withVelocityY(rotLockSpeeds.vy)
                     .withTargetDirection(snapToHeading)));
                 break;
             }
@@ -681,11 +692,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     public boolean isAtHome() {
         double xCoordinateInInches = mCurrentSwerveState.Pose.getMeasureX().in(Units.Inches);
-        Optional<Alliance> alliance = DriverStation.getAlliance();
+        Optional<Alliance> alliance = MatchState.getAlliance();
         switch (alliance.get()) {
-            case Red:
+            case RED:
                 return xCoordinateInInches > (651.22 - 183);
-            case Blue:
+            case BLUE:
                 return xCoordinateInInches < 183.0;
             default:
                 return false;
@@ -694,14 +705,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     public boolean isAtOtherAllianceHome() {
         double xCoordinateInInches = mCurrentSwerveState.Pose.getMeasureX().in(Units.Inches);
-        Optional<Alliance> alliance = DriverStation.getAlliance();
+        Optional<Alliance> alliance = MatchState.getAlliance();
         if(alliance.isEmpty()){
             return false;
         }
         switch (alliance.get()) {
-            case Blue:
+            case BLUE:
                 return xCoordinateInInches > (651.22 - 183);
-            case Red:
+            case RED:
                 return xCoordinateInInches < 183.0;
             default:
                 return false;
@@ -715,7 +726,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return false;
     }   
 
-    public ChassisSpeeds centerLimelight(Pose2d targetPose) {
+    public ChassisVelocities centerLimelight(Pose2d targetPose) {
         Pose2d robotPose = this.getCurrentPose2D();
         Distance xError = Units.Meters.of(targetPose.getX() - robotPose.getX());
         Distance yError = Units.Meters.of(targetPose.getY() - robotPose.getY());
@@ -741,14 +752,14 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 "Drivetrain/Auto/estRotation", this.getCurrentPose2D().getRotation());
 
          // Convert blue origin chassis speed to robot relative chassis speed and apply control
-        return ChassisSpeeds.fromFieldRelativeSpeeds(this.xSpeed, this.ySpeed, this.omega, robotPose.getRotation());
+        return new ChassisVelocities(this.xSpeed, this.ySpeed, this.omega).toRobotRelative(robotPose.getRotation());
     }
 
 
     // spotless: off
-    private ChassisSpeeds calculateSpeedsBasedOnJoystickInputs(BaseOI controllerOI) {
-        if (DriverStation.getAlliance().isEmpty()) {
-            return new ChassisSpeeds(0, 0, 0);
+    private ChassisVelocities calculateSpeedsBasedOnJoystickInputs(BaseOI controllerOI) {
+        if (MatchState.getAlliance().isEmpty()) {
+            return new ChassisVelocities(0, 0, 0);
         }
 
         double xMagnitude = MathUtil.applyDeadband(-controllerOI.controller.getLeftY(), TRANSLATION_DEADBAND);
@@ -759,7 +770,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         //        yMagnitude = Math.copySign(yMagnitude * yMagnitude, yMagnitude);
         angularMagnitude = Math.copySign(angularMagnitude * angularMagnitude, angularMagnitude);
 
-        boolean isRedAlliance = DriverStation.getAlliance().get() == Alliance.Red;
+        boolean isRedAlliance = MatchState.getAlliance().get() == Alliance.RED;
         double xVelocity = (isRedAlliance ? -xMagnitude * maxSpeed : xMagnitude * maxSpeed);
         double yVelocity = (isRedAlliance ? -yMagnitude * maxSpeed : yMagnitude * maxSpeed);
         double angularVelocity = angularMagnitude * maxAngularRate;
@@ -781,17 +792,17 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         //
         // Tune Tuning/TranslationalRotationCoupling: start at 0, drive forward, adjust sign/magnitude
         // until drift is neutral. Typical range: 0.001–0.005 rad/s per m/s.
-        ChassisSpeeds fieldSpeeds = new ChassisSpeeds(xVelocity, yVelocity, 0);
-        ChassisSpeeds robotSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(fieldSpeeds, currentRotation);
-        double vPerpToStableAxis = -(robotSpeeds.vxMetersPerSecond + robotSpeeds.vyMetersPerSecond) * (Math.sqrt(2.0) / 2.0);
+        ChassisVelocities fieldSpeeds = new ChassisVelocities(xVelocity, yVelocity, 0);
+        ChassisVelocities robotSpeeds = ChassisVelocities.fromFieldRelativeSpeeds(fieldSpeeds, currentRotation);
+        double vPerpToStableAxis = -(robotSpeeds.vx + robotSpeeds.vy) * (Math.sqrt(2.0) / 2.0);
         angularVelocity += vPerpToStableAxis * frc.robot.Tuning.translationalRotationCoupling.get();
 
         Rotation2d skewCompensationFactor =
-                Rotation2d.fromRadians(mCurrentSwerveState.Speeds.omegaRadiansPerSecond * SKEW_COMPENSATION_SCALAR);
+                Rotation2d.fromRadians(mCurrentSwerveState.Speeds.omega * SKEW_COMPENSATION_SCALAR);
         // TODO: do this in a helper
-        return ChassisSpeeds.fromRobotRelativeSpeeds(
-                ChassisSpeeds.fromFieldRelativeSpeeds(
-                        new ChassisSpeeds(xVelocity, yVelocity, angularVelocity), currentRotation),
+        return ChassisVelocities.fromRobotRelativeSpeeds(
+                ChassisVelocities.fromFieldRelativeSpeeds(
+                        new ChassisVelocities(xVelocity, yVelocity, angularVelocity), currentRotation),
                 currentRotation.plus(skewCompensationFactor));
     }
 
@@ -804,15 +815,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     public Command joystickDrive(BaseOI controllerOI) {
         return applyRequest(() -> {
-            return new SwerveRequest.ApplyFieldSpeeds()
-                    .withSpeeds(calculateSpeedsBasedOnJoystickInputs(controllerOI))
+            return new SwerveRequest.ApplyFieldVelocity()
+                    .withVelocity(calculateSpeedsBasedOnJoystickInputs(controllerOI))
                     .withDriveRequestType(DriveRequestType.OpenLoopVoltage)
-                    .withDesaturateWheelSpeeds(true);
+                    .withDesaturateWheelVelocities(true);
         });
     }
     // spotless: on
 
-    public Command driveForDuration(ChassisSpeeds chassisSpeeds, Time time) {
+    public Command driveForDuration(ChassisVelocities chassisSpeeds, Time time) {
         return new RunCommand(() -> {
                     this.controlRobotDrivetrainAutonomus(chassisSpeeds);
                 })
@@ -836,7 +847,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return run(() -> this.setControl(request.get()));
     }
 
-    public void controlRobotDrivetrainAutonomus(ChassisSpeeds chassisSpeeds) {
+    public void controlRobotDrivetrainAutonomus(ChassisVelocities chassisSpeeds) {
         // set desired heading for drivetrain
         this.setControl(
                 applyRobotSpeeds.withSpeeds(chassisSpeeds) // Apply the given chassis speed to the drivetrain
@@ -845,7 +856,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     public void halt() {
         this.setControl(
-                applyRobotSpeeds.withSpeeds(new ChassisSpeeds()) // Apply the given chassis speed to the drivetrain
+                applyRobotSpeeds.withSpeeds(new ChassisVelocities()) // Apply the given chassis speed to the drivetrain
                 );
     }
 
@@ -920,8 +931,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      *
      * @return the current chassis speeds of the robot
      */
-    public ChassisSpeeds getCurrentChassisSpeeds() {
-        return currentChassisSpeeds;
+    public ChassisVelocities getCurrentChassisVelocities() {
+        return currentChassisVelocities;
     }
 
     /**
@@ -938,7 +949,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             this.getModule(i).getSteerMotor().setControl(new PositionVoltage(Units.Degrees.of(0)));
             this.getModule(i)
                     .getDriveMotor()
-                    .setControl(new VoltageOut(volts).withEnableFOC(DriverStation.isAutonomous()));
+                    .setControl(new VoltageOut(volts).withEnableFOC(RobotState.isAutonomous()));
         }
         Logger.recordOutput("Drivetrain/InputVoltage", volts);
     }
@@ -1080,8 +1091,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
 
     public Angle applyAllianceRotation(Angle inputAngle) {
-        var alliance = DriverStation.getAlliance();
-        if (!alliance.isEmpty() && alliance.get() == Alliance.Red) {
+        var alliance = MatchState.getAlliance();
+        if (!alliance.isEmpty() && alliance.get() == Alliance.RED) {
             return inputAngle;
         } else {
             return inputAngle.plus(Units.Radians.of(Math.PI));
@@ -1090,8 +1101,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     // used only for rotate to hub error checking... update with math & justification/explanation
     public Angle invertAllianceRotation(Angle inputAngle) {
-        var alliance = DriverStation.getAlliance();
-        if (!alliance.isEmpty() && alliance.get() == Alliance.Red) {
+        var alliance = MatchState.getAlliance();
+        if (!alliance.isEmpty() && alliance.get() == Alliance.RED) {
             return inputAngle.plus(Units.Radians.of(Math.PI));
         } else {
             return inputAngle;
@@ -1099,8 +1110,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
 
     public Distance getHubX() {
-        var alliance = DriverStation.getAlliance();
-        if (!alliance.isEmpty() && alliance.get() == Alliance.Red) {
+        var alliance = MatchState.getAlliance();
+        if (!alliance.isEmpty() && alliance.get() == Alliance.RED) {
             return hubXOffset.plus(hubX);
         } else {
             return hubX;
@@ -1108,8 +1119,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
 
     public Distance getHomeX() {
-        var alliance = DriverStation.getAlliance();
-        if (!alliance.isEmpty() && alliance.get() == Alliance.Red) {
+        var alliance = MatchState.getAlliance();
+        if (!alliance.isEmpty() && alliance.get() == Alliance.RED) {
             return homeXOffset.plus(homeX);
         } else {
             return homeX;
@@ -1138,10 +1149,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     //                                                             .Pose
     //                                                             .getMeasureX()
     //                                                             .in(Units.Meters)))
-    //                                     + (!DriverStation.getAlliance().isEmpty()
-    //                                                     && DriverStation.getAlliance()
+    //                                     + (!MatchState.getAlliance().isEmpty()
+    //                                                     && MatchState.getAlliance()
     //                                                                     .get()
-    //                                                             != Alliance.Red
+    //                                                             != Alliance.RED
     //                                             ? 0
     //                                             : 0))
     //                             .plus(new Rotation2d(Math.PI / 2)))),
@@ -1157,7 +1168,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     //                             * speedMultipliter) // Drive forward with negative Y (forward)
     //                     .withVelocityY(
     //                             -controllerOI.controller.getLeftX() * maxSpeed * speedMultipliter) // Drive left with negative X (left)
-    //                     .withTargetDirection(new Rotation2d((DriverStation.getAlliance().get() == Alliance.Red)? Math.PI : 0))),
+    //                     .withTargetDirection(new Rotation2d((MatchState.getAlliance().get() == Alliance.RED)? Math.PI : 0))),
     //             new RunCommand(() -> snapToHeading =
     //                     new Rotation2d(mCurrentSwerveState.Pose.getRotation().getRadians())));
     // }
@@ -1233,13 +1244,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      * When there is no translation input, the robot holds its current heading.
      */
     private void applyIntakeDrive() {
-        if (DriverStation.getAlliance().isEmpty()) {
+        if (MatchState.getAlliance().isEmpty()) {
             return;
         }
 
-        ChassisSpeeds speeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
-        double vx = speeds.vxMetersPerSecond;
-        double vy = speeds.vyMetersPerSecond;
+        ChassisVelocities speeds = calculateSpeedsBasedOnJoystickInputs(RobotContainer.getInstance().driverOI);
+        double vx = speeds.vx;
+        double vy = speeds.vy;
         double translationMagnitude = Math.hypot(vx, vy);
 
         // calculateSpeedsBasedOnJoystickInputs alliance-flips vx/vy (negates on red).
@@ -1247,7 +1258,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         // withVelocityX/Y and withTargetDirection, so passing the already-flipped values
         // would double-flip translation on red. Un-flip back to blue-origin so the operator
         // perspective handles the alliance correction consistently for both.
-        boolean isRed = DriverStation.getAlliance().get() == Alliance.Red;
+        boolean isRed = MatchState.getAlliance().get() == Alliance.RED;
         double blueVx = isRed ? -vx : vx;
         double blueVy = isRed ? -vy : vy;
 

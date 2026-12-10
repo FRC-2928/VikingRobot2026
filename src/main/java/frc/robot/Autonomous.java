@@ -14,19 +14,23 @@ import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.units.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.WaitCommand;
-import frc.robot.lib.BLine.Path;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.ParallelCommandGroup;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.SequentialCommandGroup;
+import org.wpilib.command2.WaitCommand;
+import bline.Path;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.IntakeIOReal;
@@ -86,13 +90,12 @@ public final class Autonomous {
                     pathBuilder.build(path3_middlePickShoot),
                     cont.mSuperstructure.shootAutomated());
         });
-        */
 
         choreoChooser.addCmd(
                 "Auto0_shootMiddle",
                 () -> new SequentialCommandGroup(
                         // Go Backward for 10 sec
-                        // cont.drivetrain.driveForDuration(new ChassisSpeeds(-2, 0, 0), Units.Seconds.of(1)),
+                        // cont.drivetrain.driveForDuration(new ChassisVelocities(-2, 0, 0), Units.Seconds.of(1)),
                         // Call shoot from superclass
                         RobotContainer.getInstance().shooter.runFlywheelCommand().withTimeout(1),
                         
@@ -105,7 +108,7 @@ public final class Autonomous {
                             RobotContainer.getInstance().intake.setWantedState(Intake.WantedState.STOP);
                         }))
                     );
-        /* 
+                     
         choreoChooser.addCmd("emptyPreLoad_rightPickShoot", () -> {
             final var idle = new SwerveRequest.Idle();
 
@@ -115,7 +118,7 @@ public final class Autonomous {
 
             Command shootPreLoad = new SequentialCommandGroup(
                         // Go Backward for 10 sec
-                        //cont.drivetrain.driveForDuration(new ChassisSpeeds(-2, 0, 0), Units.Seconds.of(1)),
+                        //cont.drivetrain.driveForDuration(new ChassisVelocities(-2, 0, 0), Units.Seconds.of(1)),
                         // Call shoot from superclass
                         cont.mSuperstructure.driveTargetLockAutonomous()).withTimeout(5);
 
@@ -497,7 +500,7 @@ public final class Autonomous {
      * Returns the original or mirrored pose depending on alliance color (since the field is flipped)
      */
     private static Pose2d getPoseForAlliance(final Pose2d initialPose) {
-        if (DriverStation.getAlliance().orElse(DriverStation.Alliance.Blue) == DriverStation.Alliance.Red) {
+        if (MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED) {
             return new Pose2d(
                     Constants.FIELD_LAYOUT.getFieldLength() - initialPose.getX(),
                     Constants.FIELD_LAYOUT.getFieldWidth() - initialPose.getY(),

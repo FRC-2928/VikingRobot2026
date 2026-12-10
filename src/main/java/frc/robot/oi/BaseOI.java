@@ -2,12 +2,16 @@ package frc.robot.oi;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.system.Timer;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.Trigger;
 
 public abstract class BaseOI {
     public static final class Haptics {
@@ -26,11 +30,11 @@ public abstract class BaseOI {
         private boolean rumbleState;
 
         public void update() {
-            if (DriverStation.isAutonomous()) return;
+            if (RobotState.isAutonomous()) return;
 
             this.hid.setRumble(
                     this.type,
-                    (Timer.getFPGATimestamp() % this.interval / (double) this.interval) <= this.dutyCycle
+                    (Timer.getTimestamp() % this.interval / (double) this.interval) <= this.dutyCycle
                             ? this.powerTrue
                             : this.powerFalse);
         }

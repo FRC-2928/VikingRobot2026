@@ -1,8 +1,8 @@
 package frc.robot.oi;
 
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.Trigger;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.Intake;
 
@@ -71,6 +71,6 @@ public class OperatorOI extends BaseOI {
         this.extendIgnoreLimit.onTrue(new InstantCommand(RobotContainer.getInstance().intake::extendIgnoreLimit));
         this.retractIgnoreLimit.onTrue(new InstantCommand(RobotContainer.getInstance().intake::retractIgnoreLimit));
 
-        // this.runOverrides.whileTrue(new ParallelCommandGroup(RobotContainer.getInstance().shooter.shootOverride(), new RunCommand(() -> Logger.recordOutput("Superstructure/triggerIsRunning", Timer.getFPGATimestamp()), null)));
+        // this.runOverrides.whileTrue(new ParallelCommandGroup(RobotContainer.getInstance().shooter.shootOverride(), new RunCommand(() -> Logger.recordOutput("Superstructure/triggerIsRunning", Timer.getTimestamp()), null)));
     }
 }
